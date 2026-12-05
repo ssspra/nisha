@@ -1,0 +1,887 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="referrer" content="no-referrer">
+<meta name="theme-color" content="#FFB627" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#240838" media="(prefers-color-scheme: dark)">
+<title>Happy Birthday, Nisha!</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wdth,wght@12..96,75..100,400..800&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #FFB627;        /* marigold */
+    --fg: #2B0A3D;        /* deep plum */
+    --line: #2B0A3D;
+    --pink: #E5195F;
+    --teal: #0E8F8A;
+    --btn-bg: #2B0A3D;
+    --btn-fg: #FFFFFF;
+    --btn-hover: #E5195F;
+    --ring: #E5195F;
+    --smoke: #2B0A3D;
+    --pad-l: max(1.25rem, env(safe-area-inset-left));
+    --pad-r: max(1.25rem, env(safe-area-inset-right));
+    color-scheme: light;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --bg: #240838;
+      --fg: #FFC247;
+      --line: #12031C;
+      --btn-bg: #FFC247;
+      --btn-fg: #240838;
+      --btn-hover: #FFFFFF;
+      --ring: #FFC247;
+      --smoke: #FFC247;
+      color-scheme: dark;
+    }
+    .flame { filter: drop-shadow(0 0 7px rgba(255, 150, 40, .85)); }
+  }
+
+  * { box-sizing: border-box; }
+  html { -webkit-text-size-adjust: 100%; }
+  @media (prefers-reduced-motion: no-preference) { html { scroll-behavior: smooth; } }
+  html, body { margin: 0; }
+  body {
+    background: var(--bg);
+    color: var(--fg);
+    font-family: "Bricolage Grotesque", "Arial Narrow", system-ui, sans-serif;
+    min-height: 100svh;
+    overflow-x: hidden;
+  }
+  body.lock { overflow: hidden; }
+
+  /* ---------- Hero ---------- */
+  main {
+    position: relative;
+    z-index: 1;
+    min-height: 100svh;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: clamp(.5rem, 1.8svh, 1.4rem);
+    padding: clamp(1.25rem, 4svh, 3rem) var(--pad-r) clamp(1rem, 3svh, 2rem) var(--pad-l);
+    text-align: center;
+  }
+
+  h1 {
+    margin: 0;
+    font-weight: 800;
+    font-stretch: 75%;
+    font-variation-settings: "wdth" 75;
+    line-height: .86;
+    letter-spacing: -.02em;
+  }
+  h1 .greeting {
+    display: block;
+    font-size: clamp(1.6rem, min(9vw, 11svh), 4.25rem);
+    font-weight: 700;
+    letter-spacing: -.01em;
+  }
+  h1 .name {
+    display: block;
+    font-size: clamp(5rem, min(26vw, 24svh), 13rem);
+    margin-top: .02em;
+  }
+
+  .cake {
+    height: min(34svh, 310px);
+    width: auto;
+    max-width: 94vw;
+    overflow: visible;
+  }
+
+  .candle { cursor: pointer; -webkit-tap-highlight-color: transparent; }
+  .candle:focus-visible { outline: 3px solid var(--fg); outline-offset: 2px; border-radius: 6px; }
+
+  .flame {
+    transform-box: fill-box;
+    transform-origin: 50% 100%;
+    animation: flicker 1.1s ease-in-out infinite alternate;
+    transition: opacity .25s ease;
+  }
+  @keyframes flicker {
+    from { transform: scale(1, 1) rotate(-2deg); }
+    50%  { transform: scale(.94, 1.06) rotate(1.5deg); }
+    to   { transform: scale(1.04, .95) rotate(-1deg); }
+  }
+  .candle.out .flame { opacity: 0; animation: none; }
+
+  .smoke { opacity: 0; }
+  .candle.out .smoke { animation: smoke 1.7s ease-out forwards; }
+  @keyframes smoke {
+    0%   { opacity: 0; transform: translateY(6px); }
+    20%  { opacity: .55; }
+    100% { opacity: 0; transform: translateY(-22px); }
+  }
+
+  .message {
+    margin: 0;
+    max-width: 30ch;
+    min-height: 2.6em;
+    font-size: clamp(1.1rem, 4.4vw, 1.5rem);
+    font-weight: 500;
+    line-height: 1.3;
+    text-wrap: balance;
+  }
+
+  /* Main button + "tap here" hint */
+  .action {
+    position: relative;
+    padding-bottom: 2.6rem;   /* room for the hint arrow */
+  }
+  .btn {
+    position: relative;
+    font: inherit;
+    font-weight: 700;
+    font-size: 1.05rem;
+    min-height: 48px;
+    padding: .75rem 1.6rem;
+    border: 0;
+    border-radius: 999px;
+    background: var(--btn-bg);
+    color: var(--btn-fg);
+    cursor: pointer;
+    transition: background-color .15s ease, transform .15s ease;
+  }
+  .btn:hover { background: var(--btn-hover); }
+  .btn:active { transform: scale(.97); }
+  .btn:focus-visible { outline: 3px solid var(--fg); outline-offset: 3px; }
+  @media (prefers-color-scheme: light) { .btn:hover { color: #fff; } }
+
+  .hint { display: none; }
+  .action[data-hint] .hint {
+    display: block;
+    position: absolute;
+    top: calc(100% - 2.35rem + 4px);
+    left: 50%;
+    width: 26px;
+    margin-left: -13px;
+    color: var(--fg);
+    pointer-events: none;
+    animation: nudge .9s ease-in-out infinite;
+  }
+  .action[data-hint] .btn::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    border-radius: 999px;
+    pointer-events: none;
+    animation: ring 1.5s ease-out infinite;
+  }
+  @keyframes ring {
+    0%   { box-shadow: 0 0 0 0 var(--ring); opacity: .9; }
+    100% { box-shadow: 0 0 0 20px var(--ring); opacity: 0; }
+  }
+  @keyframes nudge {
+    0%, 100% { transform: translateY(0); }
+    50%      { transform: translateY(-7px); }
+  }
+
+  .from {
+    margin: 0;
+    font-size: clamp(1.05rem, 4vw, 1.3rem);
+    font-weight: 700;
+  }
+
+  .cue {
+    display: inline-flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 2px;
+    min-height: 44px;
+    padding: .3rem .9rem;
+    color: var(--fg);
+    font-weight: 600;
+    font-size: .98rem;
+    text-decoration: none;
+    border-radius: 8px;
+  }
+  .cue:focus-visible { outline: 3px solid var(--fg); outline-offset: 2px; }
+  .cue svg { width: 20px; height: 12px; }
+  .cue.attn svg { animation: bob 1s ease-in-out infinite; }
+  @keyframes bob {
+    0%, 100% { transform: translateY(0); }
+    50%      { transform: translateY(5px); }
+  }
+
+  /* Short landscape screens (phones turned sideways): cake beside the text */
+  @media (orientation: landscape) and (max-height: 560px) {
+    main {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      grid-template-areas:
+        "title cake"
+        "msg   cake"
+        "action cake"
+        "from  cake"
+        "cue   cake";
+      align-content: center;
+      justify-items: center;
+      align-items: center;
+      column-gap: 2rem;
+      row-gap: .35rem;
+    }
+    h1 { grid-area: title; }
+    .cake { grid-area: cake; height: min(76svh, 300px); }
+    .message { grid-area: msg; min-height: 0; }
+    .action { grid-area: action; padding-bottom: 2.4rem; }
+    .from { grid-area: from; }
+    .cue { grid-area: cue; }
+  }
+
+  /* ---------- Party layer: balloons ---------- */
+  #sky {
+    position: fixed;
+    inset: 0;
+    z-index: 0;
+    overflow: hidden;
+    pointer-events: none;
+    color: var(--fg);
+  }
+  .balloon {
+    position: absolute;
+    bottom: 0;
+    width: var(--s);
+    height: calc(var(--s) * 1.2);
+    animation: rise var(--dur) linear forwards;
+  }
+  .balloon .sway {
+    position: relative;
+    display: block;
+    width: 100%;
+    height: 100%;
+    transform-origin: 50% 100%;
+    animation: sway 3s ease-in-out infinite alternate;
+  }
+  .balloon .sway::after {          /* string */
+    content: "";
+    position: absolute;
+    left: 50%;
+    top: 100%;
+    width: 2px;
+    height: calc(var(--s) * .9);
+    margin-left: -1px;
+    background: currentColor;
+    opacity: .6;
+  }
+  .balloon i {
+    position: absolute;
+    inset: 0;
+    background: var(--c);
+    border: 3px solid var(--line);
+    border-radius: 50% 50% 48% 48% / 56% 56% 44% 44%;
+  }
+  .balloon i::before {             /* highlight */
+    content: "";
+    position: absolute;
+    top: 14%;
+    left: 20%;
+    width: 18%;
+    height: 26%;
+    border-radius: 50%;
+    background: rgba(255, 255, 255, .6);
+    transform: rotate(20deg);
+  }
+  @keyframes rise {
+    from { transform: translateY(calc(var(--s) * 2.2)); }
+    to   { transform: translateY(calc(-100svh - var(--s) * 2)); }
+  }
+  @keyframes sway {
+    from { transform: translateX(calc(var(--sway) * -1)) rotate(-5deg); }
+    to   { transform: translateX(var(--sway)) rotate(5deg); }
+  }
+
+  #confetti {
+    position: fixed;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    pointer-events: none;
+    z-index: 10;
+  }
+
+  /* ---------- Photos ---------- */
+  .moments {
+    position: relative;
+    z-index: 1;
+    max-width: 1100px;
+    margin: 0 auto;
+    padding: clamp(2.5rem, 8svh, 5rem) var(--pad-r) clamp(1rem, 4svh, 2rem) var(--pad-l);
+    scroll-margin-top: 0;
+  }
+  .moments h2 {
+    margin: 0 0 clamp(1.75rem, 5vw, 3rem);
+    font-size: clamp(2.4rem, 9vw, 4.5rem);
+    font-weight: 800;
+    font-stretch: 75%;
+    font-variation-settings: "wdth" 75;
+    line-height: .9;
+    letter-spacing: -.02em;
+    text-align: center;
+    text-wrap: balance;
+  }
+  .gallery {
+    column-width: 270px;
+    column-gap: clamp(1.5rem, 3.5vw, 2.5rem);
+    padding: 0 6px;        /* room for the offset shadow */
+  }
+  .polaroid {
+    position: relative;
+    break-inside: avoid;
+    margin: 0 0 clamp(1.75rem, 4vw, 2.75rem);
+    padding: 10px 10px 36px;
+    background: #fff;
+    border: 4px solid var(--line);
+    box-shadow: 6px 6px 0 var(--line);
+    transform: rotate(var(--tilt, 0deg));
+    transition: transform .2s ease;
+  }
+  .polaroid:nth-child(odd)  { --tilt: -1.4deg; }
+  .polaroid:nth-child(even) { --tilt: 1.2deg; }
+  .polaroid:nth-child(3n)   { --tilt: .5deg; }
+  .polaroid::before {            /* tape */
+    content: "";
+    position: absolute;
+    top: -16px;
+    left: 50%;
+    width: 84px;
+    height: 26px;
+    margin-left: -42px;
+    background: var(--pink);
+    opacity: .85;
+    transform: rotate(-3deg);
+  }
+  @media (hover: hover) {
+    .polaroid:hover { transform: rotate(0deg) translateY(-4px); }
+  }
+  .shot {
+    display: block;
+    width: 100%;
+    margin: 0;
+    padding: 0;
+    border: 0;
+    background: none;
+    cursor: zoom-in;
+    -webkit-tap-highlight-color: transparent;
+  }
+  .shot:focus-visible { outline: 3px solid var(--pink); outline-offset: 3px; }
+  .shot img {
+    display: block;
+    width: 100%;
+    height: auto;
+    background: rgba(43, 10, 61, .12);
+  }
+  .shot img:not(.loaded) { aspect-ratio: 4 / 5; }
+
+  .closing {
+    position: relative;
+    z-index: 1;
+    padding: clamp(1.5rem, 5svh, 3rem) var(--pad-r) calc(5.5rem + env(safe-area-inset-bottom)) var(--pad-l);
+    text-align: center;
+  }
+  .closing .big {
+    margin: 0;
+    font-size: clamp(1.6rem, 6.5vw, 2.8rem);
+    font-weight: 800;
+    font-stretch: 75%;
+    font-variation-settings: "wdth" 75;
+    line-height: 1;
+    letter-spacing: -.01em;
+    text-wrap: balance;
+  }
+  .closing .sign {
+    margin: .6rem 0 0;
+    font-size: clamp(1.05rem, 4vw, 1.3rem);
+    font-weight: 700;
+  }
+
+  /* ---------- Music button ---------- */
+  .music {
+    position: fixed;
+    right: max(14px, env(safe-area-inset-right));
+    bottom: max(14px, env(safe-area-inset-bottom));
+    z-index: 20;
+    width: 52px;
+    height: 52px;
+    padding: 0;
+    display: grid;
+    place-items: center;
+    border: 3px solid var(--line);
+    border-radius: 50%;
+    background: var(--btn-bg);
+    color: var(--btn-fg);
+    cursor: pointer;
+    -webkit-tap-highlight-color: transparent;
+  }
+  .music[hidden] { display: none; }
+  .music:focus-visible { outline: 3px solid var(--fg); outline-offset: 3px; }
+  .music svg { width: 26px; height: 26px; }
+  .music .cross { display: none; }
+  .music[data-playing="false"] .waves { display: none; }
+  .music[data-playing="false"] .cross { display: inline; }
+
+  /* ---------- Photo viewer ---------- */
+  #viewer {
+    width: 100%;
+    max-width: 100vw;
+    height: 100%;
+    max-height: 100svh;
+    margin: 0;
+    padding: 1rem;
+    border: 0;
+    background: transparent;
+    color: #fff;
+  }
+  #viewer[open] {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 1rem;
+  }
+  #viewer::backdrop { background: rgba(18, 3, 28, .92); }
+  #viewerImg {
+    max-width: min(94vw, 900px);
+    max-height: calc(100svh - 7.5rem);
+    width: auto;
+    height: auto;
+    object-fit: contain;
+    border: 5px solid #fff;
+    background: #fff;
+  }
+  .vbar { display: flex; gap: .6rem; flex-wrap: wrap; justify-content: center; }
+  .vbtn {
+    min-height: 48px;
+    padding: .6rem 1.2rem;
+    border: 0;
+    border-radius: 999px;
+    background: #fff;
+    color: #2B0A3D;
+    font: inherit;
+    font-weight: 700;
+    cursor: pointer;
+  }
+  .vbtn:hover { background: #FFB627; }
+  .vbtn:focus-visible { outline: 3px solid #FFB627; outline-offset: 3px; }
+
+  /* ---------- Reduced motion ---------- */
+  @media (prefers-reduced-motion: reduce) {
+    .flame { animation: none; }
+    .candle.out .smoke { animation: none; }
+    .action[data-hint] .hint,
+    .action[data-hint] .btn::after,
+    .cue.attn svg { animation: none; }
+    .action[data-hint] .btn::after { box-shadow: 0 0 0 6px var(--ring); opacity: .5; }
+    .btn, .polaroid { transition: none; }
+  }
+</style>
+</head>
+<body>
+
+<div id="sky" aria-hidden="true"></div>
+
+<main>
+  <h1>
+    <span class="greeting">Happy birthday,</span>
+    <span class="name">Nisha!</span>
+  </h1>
+
+  <svg class="cake" viewBox="0 50 400 310" role="img" aria-label="A two-tier birthday cake with five candles spelling N, I, S, H, A">
+    <!-- plate -->
+    <ellipse cx="200" cy="338" rx="176" ry="14" fill="#fff" stroke="var(--line)" stroke-width="4"/>
+
+    <!-- bottom tier -->
+    <rect x="44" y="250" width="312" height="84" rx="14" fill="var(--teal)" stroke="var(--line)" stroke-width="4"/>
+    <g id="sprinkles"></g>
+
+    <!-- top tier -->
+    <rect x="90" y="168" width="220" height="90" rx="14" fill="var(--pink)" stroke="var(--line)" stroke-width="4"/>
+    <g fill="#fff">
+      <rect x="104" y="186" width="18" height="38" rx="9"/>
+      <rect x="160" y="186" width="18" height="26" rx="9"/>
+      <rect x="222" y="186" width="18" height="44" rx="9"/>
+      <rect x="276" y="186" width="18" height="30" rx="9"/>
+    </g>
+    <rect x="90" y="168" width="220" height="24" rx="12" fill="#fff" stroke="var(--line)" stroke-width="4"/>
+
+    <!-- candles (one per letter of the name) -->
+    <g id="candles"></g>
+  </svg>
+
+  <p class="message" id="message" aria-live="polite"></p>
+
+  <div class="action" id="action" data-hint>
+    <button type="button" class="btn" id="toggle">Blow out all candles</button>
+    <svg class="hint" viewBox="0 0 26 34" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round">
+      <path d="M13 31V5M4 14 13 4l9 10"/>
+    </svg>
+  </div>
+
+  <p class="from">Best wishes from Anil</p>
+
+  <a class="cue" id="cue" href="#moments">
+    Scroll for photos
+    <svg viewBox="0 0 20 12" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M2 2l8 8 8-8"/></svg>
+  </a>
+</main>
+
+<section class="moments" id="moments" aria-labelledby="moments-title">
+  <h2 id="moments-title">Moments worth keeping</h2>
+  <div class="gallery" id="gallery"></div>
+</section>
+
+<footer class="closing">
+  <p class="big">Happy birthday once more, Nisha.</p>
+  <p class="sign">Best wishes from Anil</p>
+</footer>
+
+<audio id="song" loop preload="metadata"
+       src="https://pagallworlds.com/wp-content/uploads/2024/12/I-Wish-You-Happy-Happy-Birthday.mp3"></audio>
+
+<button type="button" class="music" id="music" hidden data-playing="false" aria-label="Play music">
+  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+    <path d="M4 9v6h4l5 4V5L8 9H4z" fill="currentColor"/>
+    <g class="waves"><path d="M16.5 9a4.5 4.5 0 0 1 0 6"/><path d="M19 6.5a8 8 0 0 1 0 11"/></g>
+    <g class="cross"><path d="M17 9.5l5 5M22 9.5l-5 5"/></g>
+  </svg>
+</button>
+
+<dialog id="viewer" aria-label="Photo viewer">
+  <img id="viewerImg" alt="">
+  <div class="vbar">
+    <button type="button" class="vbtn" id="prev">Previous</button>
+    <button type="button" class="vbtn" id="close">Close</button>
+    <button type="button" class="vbtn" id="next">Next</button>
+  </div>
+</dialog>
+
+<canvas id="confetti" aria-hidden="true"></canvas>
+
+<script>
+(() => {
+  const NAME = 'Nisha';
+  const PHOTOS = [
+    'https://raw.githubusercontent.com/ssspra/nisha/refs/heads/main/1.jpeg',
+    'https://github.com/ssspra/nisha/blob/main/2.jpeg?raw=true',
+    'https://github.com/ssspra/nisha/blob/main/3.jpeg?raw=true',
+    'https://github.com/ssspra/nisha/blob/main/4.jpeg?raw=true',
+    'https://github.com/ssspra/nisha/blob/main/5.jpeg?raw=true'
+  ];
+
+  const reduceMotion = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const $ = id => document.getElementById(id);
+  const message = $('message');
+  const toggle = $('toggle');
+  const action = $('action');
+  const cue = $('cue');
+  const cake = document.querySelector('.cake');
+  const SVGNS = 'http://www.w3.org/2000/svg';
+
+  /* ---------- Sprinkles on the bottom tier ---------- */
+  const sprinkles = $('sprinkles');
+  const sprinkleColors = ['#fff', '#FFB627', '#E5195F', '#FFE066'];
+  let seed = 7;
+  const rand = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
+  for (let i = 0; i < 26; i++) {
+    const x = 60 + rand() * 280;
+    const y = 266 + rand() * 54;
+    const r = Math.floor(rand() * 180);
+    const el = document.createElementNS(SVGNS, 'rect');
+    el.setAttribute('x', -6);
+    el.setAttribute('y', -2);
+    el.setAttribute('width', 12);
+    el.setAttribute('height', 4);
+    el.setAttribute('rx', 2);
+    el.setAttribute('fill', sprinkleColors[i % sprinkleColors.length]);
+    el.setAttribute('transform', `translate(${x.toFixed(1)} ${y.toFixed(1)}) rotate(${r})`);
+    sprinkles.appendChild(el);
+  }
+
+  /* ---------- One candle per letter ---------- */
+  const letters = [...NAME.toUpperCase()];
+  const spacing = 44;
+  const start = 200 - (spacing * (letters.length - 1)) / 2;
+  $('candles').innerHTML = letters.map((ch, i) => `
+    <g class="candle" transform="translate(${start + i * spacing} 0)" role="button" tabindex="0"
+       data-letter="${ch}" aria-label="Blow out candle ${ch}">
+      <rect x="-22" y="66" width="44" height="112" fill="transparent"/>
+      <path class="smoke" d="M0,98 c-5,-6 5,-10 0,-18 c-4,-6 4,-10 0,-14" fill="none" stroke="var(--smoke)" stroke-width="3" stroke-linecap="round"/>
+      <rect x="-12" y="112" width="24" height="62" rx="5" fill="#fff" stroke="var(--line)" stroke-width="4"/>
+      <text x="0" y="150" text-anchor="middle" font-size="17" font-weight="800" fill="var(--pink)" font-family="inherit">${ch}</text>
+      <line x1="0" y1="112" x2="0" y2="104" stroke="var(--line)" stroke-width="3" stroke-linecap="round"/>
+      <g class="flame" style="animation-delay:-${(i * 0.27).toFixed(2)}s">
+        <path d="M0,104 C-10,96 -9,84 0,72 C9,84 10,96 0,104Z" fill="#FF6B1A"/>
+        <path d="M0,104 C-5,98 -4,91 0,84 C4,91 5,98 0,104Z" fill="#FFE066"/>
+      </g>
+    </g>`).join('');
+
+  const candles = [...document.querySelectorAll('.candle')];
+
+  /* ---------- Music ---------- */
+  const song = $('song');
+  const music = $('music');
+  let musicTried = false;
+
+  function setMusicUI(playing) {
+    music.dataset.playing = String(playing);
+    music.setAttribute('aria-label', playing ? 'Pause music' : 'Play music');
+  }
+  function startMusic() {
+    if (musicTried) return;
+    musicTried = true;
+    const p = song.play();
+    music.hidden = false;
+    if (p && p.catch) p.catch(() => setMusicUI(false));
+  }
+  song.addEventListener('play', () => setMusicUI(true));
+  song.addEventListener('pause', () => setMusicUI(false));
+  song.addEventListener('error', () => { music.hidden = true; });
+  music.addEventListener('click', () => {
+    musicTried = true;
+    if (song.paused) { const p = song.play(); if (p && p.catch) p.catch(() => {}); }
+    else song.pause();
+  });
+
+  /* ---------- Candle logic ---------- */
+  const litCount = () => candles.filter(c => !c.classList.contains('out')).length;
+  const dismissHint = () => action.removeAttribute('data-hint');
+
+  function update() {
+    const n = litCount();
+    if (n === 0) {
+      message.textContent = `Wish made. Have a wonderful year, ${NAME}.`;
+      toggle.textContent = 'Light the candles again';
+    } else {
+      message.textContent = n === candles.length
+        ? `Wishing you a year full of joy, laughter, and bright moments, ${NAME}. Happy birthday!`
+        : `${n} ${n === 1 ? 'candle' : 'candles'} left.`;
+      toggle.textContent = 'Blow out all candles';
+    }
+  }
+
+  function blow(candle) {
+    if (candle.classList.contains('out')) return;
+    dismissHint();
+    startMusic();
+    candle.classList.add('out');
+    candle.setAttribute('aria-label', `Candle ${candle.dataset.letter} is out`);
+    update();
+    if (litCount() === 0) { burst(); startParty(); }
+  }
+
+  function relight() {
+    stopParty();
+    candles.forEach(c => {
+      c.classList.remove('out');
+      c.setAttribute('aria-label', `Blow out candle ${c.dataset.letter}`);
+    });
+    update();
+  }
+
+  candles.forEach(c => {
+    c.addEventListener('click', () => blow(c));
+    c.addEventListener('keydown', e => {
+      if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); blow(c); }
+    });
+  });
+
+  toggle.addEventListener('click', () => {
+    dismissHint();
+    startMusic();
+    if (litCount() > 0) {
+      candles.forEach((c, i) => setTimeout(() => blow(c), reduceMotion ? 0 : i * 140));
+    } else {
+      relight();
+    }
+  });
+
+  update();
+
+  /* ---------- Confetti ---------- */
+  const cv = $('confetti');
+  const ctx = cv.getContext('2d');
+  const colors = ['#E5195F', '#0E8F8A', '#FFFFFF', '#7B3FE4', '#FF6B1A'];
+  let parts = [];
+  let raf = 0;
+
+  function resize() {
+    const ratio = window.devicePixelRatio || 1;
+    cv.width = innerWidth * ratio;
+    cv.height = innerHeight * ratio;
+    ctx.setTransform(ratio, 0, 0, ratio, 0, 0);
+  }
+  addEventListener('resize', resize);
+  resize();
+
+  function emit(x, y, angle, spread, count, minSpeed, maxSpeed) {
+    for (let i = 0; i < count; i++) {
+      const a = angle + (Math.random() - 0.5) * spread;
+      const s = minSpeed + Math.random() * (maxSpeed - minSpeed);
+      parts.push({
+        x, y,
+        vx: Math.cos(a) * s,
+        vy: Math.sin(a) * s,
+        w: 6 + Math.random() * 7,
+        h: 4 + Math.random() * 5,
+        rot: Math.random() * Math.PI * 2,
+        vr: (Math.random() - 0.5) * 0.35,
+        color: colors[(Math.random() * colors.length) | 0],
+        round: Math.random() < 0.25
+      });
+    }
+    if (!raf) raf = requestAnimationFrame(tick);
+  }
+
+  function burst() {
+    if (reduceMotion) return;
+    const rect = cake.getBoundingClientRect();
+    emit(rect.left + rect.width / 2, rect.top + rect.height * 0.3,
+         -Math.PI / 2, Math.PI * 1.15, 170, 7, 18);
+  }
+
+  function cannon() {
+    if (parts.length > 450) return;
+    const fromLeft = Math.random() < 0.5;
+    const y = innerHeight * (0.7 + Math.random() * 0.25);
+    emit(fromLeft ? 0 : innerWidth, y,
+         fromLeft ? -Math.PI / 3 : (-2 * Math.PI) / 3, 0.6, 45, 11, 20);
+  }
+
+  function tick() {
+    ctx.clearRect(0, 0, innerWidth, innerHeight);
+    parts = parts.filter(p => p.y < innerHeight + 30);
+    for (const p of parts) {
+      p.vy += 0.26;
+      p.vx *= 0.989;
+      p.vy *= 0.99;
+      p.x += p.vx + Math.sin(p.rot) * 0.6;
+      p.y += p.vy;
+      p.rot += p.vr;
+      ctx.save();
+      ctx.translate(p.x, p.y);
+      ctx.rotate(p.rot);
+      ctx.fillStyle = p.color;
+      if (p.round) {
+        ctx.beginPath();
+        ctx.arc(0, 0, p.h / 1.2, 0, Math.PI * 2);
+        ctx.fill();
+      } else {
+        ctx.fillRect(-p.w / 2, -p.h / 2, p.w, p.h);
+      }
+      ctx.restore();
+    }
+    if (parts.length) {
+      raf = requestAnimationFrame(tick);
+    } else {
+      raf = 0;
+      ctx.clearRect(0, 0, innerWidth, innerHeight);
+    }
+  }
+
+  /* ---------- Party mode: balloons + confetti cannons keep going ---------- */
+  const sky = $('sky');
+  const balloonColors = ['#E5195F', '#0E8F8A', '#7B3FE4', '#FFFFFF', '#FF6B1A'];
+  let partyOn = false;
+  let balloonTimer = 0;
+  let cannonTimer = 0;
+
+  function spawnBalloon() {
+    if (sky.childElementCount > 16) return;
+    const size = 44 + Math.random() * 34;
+    const b = document.createElement('div');
+    b.className = 'balloon';
+    b.style.cssText =
+      `--c:${balloonColors[(Math.random() * balloonColors.length) | 0]};` +
+      `--s:${size.toFixed(0)}px;` +
+      `--dur:${(9 + Math.random() * 7).toFixed(1)}s;` +
+      `--sway:${(18 + Math.random() * 28).toFixed(0)}px;` +
+      `left:${(2 + Math.random() * 88).toFixed(1)}%;`;
+    b.innerHTML = '<span class="sway"><i></i></span>';
+    b.addEventListener('animationend', e => { if (e.target === b) b.remove(); });
+    sky.appendChild(b);
+  }
+
+  function startParty() {
+    cue.classList.add('attn');
+    if (reduceMotion || partyOn) return;
+    partyOn = true;
+    spawnBalloon();
+    balloonTimer = setInterval(() => { if (!document.hidden) spawnBalloon(); }, 1100);
+    cannonTimer = setInterval(() => { if (!document.hidden) cannon(); }, 3200);
+  }
+
+  function stopParty() {
+    partyOn = false;
+    clearInterval(balloonTimer);
+    clearInterval(cannonTimer);
+    cue.classList.remove('attn');
+  }
+
+  /* ---------- Photo gallery + viewer ---------- */
+  const gallery = $('gallery');
+  PHOTOS.forEach((src, i) => {
+    const fig = document.createElement('figure');
+    fig.className = 'polaroid';
+    const btn = document.createElement('button');
+    btn.type = 'button';
+    btn.className = 'shot';
+    btn.setAttribute('aria-label', `Open photo ${i + 1} full screen`);
+    const img = new Image();
+    img.alt = `Photo ${i + 1}`;
+    img.loading = 'lazy';
+    img.decoding = 'async';
+    img.referrerPolicy = 'no-referrer';
+    img.addEventListener('load', () => img.classList.add('loaded'));
+    img.addEventListener('error', () => fig.remove());
+    img.src = src;
+    btn.appendChild(img);
+    fig.appendChild(btn);
+    gallery.appendChild(fig);
+    btn.addEventListener('click', () => openViewer(img));
+  });
+
+  const viewer = $('viewer');
+  const viewerImg = $('viewerImg');
+  let current = 0;
+  const shots = () => [...gallery.querySelectorAll('img')];
+
+  function show(i) {
+    const list = shots();
+    if (!list.length) return;
+    current = (i + list.length) % list.length;
+    viewerImg.src = list[current].currentSrc || list[current].src;
+    viewerImg.alt = list[current].alt;
+  }
+  function openViewer(img) {
+    show(shots().indexOf(img));
+    if (typeof viewer.showModal === 'function') {
+      viewer.showModal();
+      document.body.classList.add('lock');
+    }
+  }
+  $('prev').addEventListener('click', () => show(current - 1));
+  $('next').addEventListener('click', () => show(current + 1));
+  $('close').addEventListener('click', () => viewer.close());
+  viewer.addEventListener('click', e => { if (e.target === viewer) viewer.close(); });
+  viewer.addEventListener('close', () => document.body.classList.remove('lock'));
+  viewer.addEventListener('keydown', e => {
+    if (e.key === 'ArrowLeft') show(current - 1);
+    if (e.key === 'ArrowRight') show(current + 1);
+  });
+  let touchX = null;
+  viewer.addEventListener('touchstart', e => { touchX = e.changedTouches[0].clientX; }, { passive: true });
+  viewer.addEventListener('touchend', e => {
+    if (touchX === null) return;
+    const dx = e.changedTouches[0].clientX - touchX;
+    touchX = null;
+    if (Math.abs(dx) > 50) show(current + (dx < 0 ? 1 : -1));
+  }, { passive: true });
+})();
+</script>
+</body>
+</html>
