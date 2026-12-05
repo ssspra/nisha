@@ -119,6 +119,20 @@
     100% { opacity: 0; transform: translateY(-22px); }
   }
 
+  .breeze path {
+    opacity: 0;
+    stroke-dasharray: 310;
+    stroke-dashoffset: 310;
+  }
+  .cake.blowing .breeze path { animation: breezeSweep .65s ease-out forwards; }
+  .cake.blowing .breeze path:nth-child(2) { animation-delay: .09s; }
+  @keyframes breezeSweep {
+    0%   { opacity: 0; stroke-dashoffset: 310; }
+    28%  { opacity: .55; }
+    75%  { opacity: .4; stroke-dashoffset: 0; }
+    100% { opacity: 0; stroke-dashoffset: -310; }
+  }
+
   .message {
     margin: 0;
     max-width: 30ch;
@@ -151,6 +165,25 @@
   .btn:hover { background: var(--btn-hover); }
   .btn:active { transform: scale(.97); }
   .btn:focus-visible { outline: 3px solid var(--fg); outline-offset: 3px; }
+  .btn.pop { animation: btnPop .42s cubic-bezier(.22, 1, .36, 1); }
+  .btn.pop::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    border-radius: 999px;
+    pointer-events: none;
+    animation: clickWave .52s ease-out forwards;
+  }
+  @keyframes btnPop {
+    0%   { transform: scale(1); }
+    35%  { transform: scale(.94); }
+    75%  { transform: scale(1.04); }
+    100% { transform: scale(1); }
+  }
+  @keyframes clickWave {
+    0%   { box-shadow: 0 0 0 0 var(--ring); opacity: .75; }
+    100% { box-shadow: 0 0 0 22px var(--ring); opacity: 0; }
+  }
   @media (prefers-color-scheme: light) { .btn:hover { color: #fff; } }
 
   .hint { display: none; }
@@ -200,6 +233,15 @@
     font-size: .98rem;
     text-decoration: none;
     border-radius: 8px;
+    opacity: 0;
+    visibility: hidden;
+    pointer-events: none;
+    transition: opacity .45s ease, visibility .45s ease;
+  }
+  .cue.visible {
+    opacity: 1;
+    visibility: visible;
+    pointer-events: auto;
   }
   .cue:focus-visible { outline: 3px solid var(--fg); outline-offset: 2px; }
   .cue svg { width: 20px; height: 12px; }
@@ -313,6 +355,12 @@
     margin: 0 auto;
     padding: clamp(2.5rem, 8svh, 5rem) var(--pad-r) clamp(1rem, 4svh, 2rem) var(--pad-l);
     scroll-margin-top: 0;
+  }
+  .moments[hidden] { display: none; }
+  .moments.reveal { animation: momentsIn .55s cubic-bezier(.22, 1, .36, 1) both; }
+  @keyframes momentsIn {
+    from { opacity: 0; transform: translateY(18px); }
+    to   { opacity: 1; transform: translateY(0); }
   }
   .moments h2 {
     margin: 0 0 clamp(1.75rem, 5vw, 3rem);
@@ -473,11 +521,15 @@
   @media (prefers-reduced-motion: reduce) {
     .flame { animation: none; }
     .candle.out .smoke { animation: none; }
+    .cake.blowing .breeze path { animation: none; }
     .action[data-hint] .hint,
     .action[data-hint] .btn::after,
     .cue.attn svg { animation: none; }
     .action[data-hint] .btn::after { box-shadow: 0 0 0 6px var(--ring); opacity: .5; }
-    .btn, .polaroid { transition: none; }
+    .btn, .btn.pop, .btn.pop::before, .polaroid, .cue, .moments.reveal {
+      animation: none;
+      transition: none;
+    }
   }
 </style>
 </head>
@@ -511,6 +563,12 @@
 
     <!-- candles (one per letter of the name) -->
     <g id="candles"></g>
+
+    <!-- gentle breeze when blowing out candles -->
+    <g class="breeze" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round">
+      <path d="M58 84 Q145 72 238 82 T344 74"/>
+      <path d="M78 102 Q168 92 256 100 T336 94"/>
+    </g>
   </svg>
 
   <p class="message" id="message" aria-live="polite"></p>
@@ -524,13 +582,13 @@
 
   <p class="from">Best wishes from Anil</p>
 
-  <a class="cue" id="cue" href="#moments">
+  <a class="cue" id="cue" href="#moments" aria-hidden="true" tabindex="-1">
     Scroll for photos
     <svg viewBox="0 0 20 12" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M2 2l8 8 8-8"/></svg>
   </a>
 </main>
 
-<section class="moments" id="moments" aria-labelledby="moments-title">
+<section class="moments" id="moments" hidden aria-labelledby="moments-title">
   <h2 id="moments-title">Moments worth keeping</h2>
   <div class="gallery" id="gallery"></div>
 </section>
@@ -579,6 +637,7 @@
   const toggle = $('toggle');
   const action = $('action');
   const cue = $('cue');
+  const moments = $('moments');
   const cake = document.querySelector('.cake');
   const SVGNS = 'http://www.w3.org/2000/svg';
 
@@ -650,6 +709,52 @@
   /* ---------- Candle logic ---------- */
   const litCount = () => candles.filter(c => !c.classList.contains('out')).length;
   const dismissHint = () => action.removeAttribute('data-hint');
+  let blowTimers = [];
+  let breezeTimer = 0;
+  let btnTimer = 0;
+
+  function clearBlowTimers() {
+    blowTimers.forEach(clearTimeout);
+    blowTimers = [];
+  }
+
+  function triggerBtnAnim() {
+    if (reduceMotion) return;
+    clearTimeout(btnTimer);
+    toggle.classList.remove('pop');
+    void toggle.offsetWidth;
+    toggle.classList.add('pop');
+    btnTimer = setTimeout(() => toggle.classList.remove('pop'), 550);
+  }
+
+  function triggerBreeze() {
+    if (reduceMotion) return;
+    clearTimeout(breezeTimer);
+    cake.classList.remove('blowing');
+    void cake.offsetWidth;
+    cake.classList.add('blowing');
+    breezeTimer = setTimeout(() => cake.classList.remove('blowing'), 800);
+  }
+
+  function unlockMoments() {
+    cue.classList.add('visible', 'attn');
+    cue.removeAttribute('aria-hidden');
+    cue.removeAttribute('tabindex');
+    if (moments.hidden) {
+      moments.hidden = false;
+      moments.classList.remove('reveal');
+      void moments.offsetWidth;
+      moments.classList.add('reveal');
+    }
+  }
+
+  function lockMoments() {
+    cue.classList.remove('visible', 'attn');
+    cue.setAttribute('aria-hidden', 'true');
+    cue.tabIndex = -1;
+    moments.hidden = true;
+    moments.classList.remove('reveal');
+  }
 
   function update() {
     const n = litCount();
@@ -671,11 +776,19 @@
     candle.classList.add('out');
     candle.setAttribute('aria-label', `Candle ${candle.dataset.letter} is out`);
     update();
-    if (litCount() === 0) { burst(); startParty(); }
+    if (litCount() === 0) {
+      clearBlowTimers();
+      unlockMoments();
+      burst();
+      startParty();
+    }
   }
 
   function relight() {
+    clearBlowTimers();
     stopParty();
+    if (viewer.open) viewer.close();
+    lockMoments();
     candles.forEach(c => {
       c.classList.remove('out');
       c.setAttribute('aria-label', `Blow out candle ${c.dataset.letter}`);
@@ -693,8 +806,15 @@
   toggle.addEventListener('click', () => {
     dismissHint();
     startMusic();
+    triggerBtnAnim();
     if (litCount() > 0) {
-      candles.forEach((c, i) => setTimeout(() => blow(c), reduceMotion ? 0 : i * 140));
+      if (blowTimers.length) return;
+      const remaining = candles.filter(c => !c.classList.contains('out'));
+      triggerBreeze();
+      emitClickSparkle();
+      remaining.forEach((c, i) => {
+        blowTimers.push(setTimeout(() => blow(c), reduceMotion ? 0 : i * 120));
+      });
     } else {
       relight();
     }
@@ -708,12 +828,12 @@
   const colors = ['#E5195F', '#0E8F8A', '#FFFFFF', '#7B3FE4', '#FF6B1A'];
   let parts = [];
   let raf = 0;
+  let dpr = 1;
 
   function resize() {
-    const ratio = window.devicePixelRatio || 1;
-    cv.width = innerWidth * ratio;
-    cv.height = innerHeight * ratio;
-    ctx.setTransform(ratio, 0, 0, ratio, 0, 0);
+    dpr = Math.min(window.devicePixelRatio || 1, 2);
+    cv.width = innerWidth * dpr;
+    cv.height = innerHeight * dpr;
   }
   addEventListener('resize', resize);
   resize();
@@ -737,69 +857,77 @@
     if (!raf) raf = requestAnimationFrame(tick);
   }
 
+  function emitClickSparkle() {
+    if (reduceMotion) return;
+    const r = toggle.getBoundingClientRect();
+    emit(r.left + r.width / 2, r.top + r.height / 2,
+         -Math.PI / 2, Math.PI * 0.9, 14, 4.5, 9.5);
+  }
+
   function burst() {
     if (reduceMotion) return;
     const rect = cake.getBoundingClientRect();
     emit(rect.left + rect.width / 2, rect.top + rect.height * 0.3,
-         -Math.PI / 2, Math.PI * 1.15, 170, 7, 18);
+         -Math.PI / 2, Math.PI * 1.1, 65, 6.5, 15.5);
   }
 
-  function cannon() {
-    if (parts.length > 450) return;
-    const fromLeft = Math.random() < 0.5;
-    const y = innerHeight * (0.7 + Math.random() * 0.25);
+  function cannon(fromLeft) {
+    if (parts.length > 140) return;
+    const y = innerHeight * (0.72 + Math.random() * 0.2);
     emit(fromLeft ? 0 : innerWidth, y,
-         fromLeft ? -Math.PI / 3 : (-2 * Math.PI) / 3, 0.6, 45, 11, 20);
+         fromLeft ? -Math.PI / 3 : (-2 * Math.PI) / 3, 0.55, 20, 10, 17);
   }
 
   function tick() {
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
     ctx.clearRect(0, 0, innerWidth, innerHeight);
     parts = parts.filter(p => p.y < innerHeight + 30);
     for (const p of parts) {
-      p.vy += 0.26;
+      p.vy += 0.27;
       p.vx *= 0.989;
       p.vy *= 0.99;
       p.x += p.vx + Math.sin(p.rot) * 0.6;
       p.y += p.vy;
       p.rot += p.vr;
-      ctx.save();
-      ctx.translate(p.x, p.y);
-      ctx.rotate(p.rot);
       ctx.fillStyle = p.color;
       if (p.round) {
+        ctx.setTransform(dpr, 0, 0, dpr, p.x * dpr, p.y * dpr);
         ctx.beginPath();
         ctx.arc(0, 0, p.h / 1.2, 0, Math.PI * 2);
         ctx.fill();
       } else {
+        const cos = Math.cos(p.rot) * dpr;
+        const sin = Math.sin(p.rot) * dpr;
+        ctx.setTransform(cos, sin, -sin, cos, p.x * dpr, p.y * dpr);
         ctx.fillRect(-p.w / 2, -p.h / 2, p.w, p.h);
       }
-      ctx.restore();
     }
     if (parts.length) {
       raf = requestAnimationFrame(tick);
     } else {
       raf = 0;
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
       ctx.clearRect(0, 0, innerWidth, innerHeight);
     }
   }
 
-  /* ---------- Party mode: balloons + confetti cannons keep going ---------- */
+  /* ---------- Party mode: light wave of balloons + side confetti ---------- */
   const sky = $('sky');
   const balloonColors = ['#E5195F', '#0E8F8A', '#7B3FE4', '#FFFFFF', '#FF6B1A'];
   let partyOn = false;
   let balloonTimer = 0;
-  let cannonTimer = 0;
+  let partyTimeouts = [];
 
   function spawnBalloon() {
-    if (sky.childElementCount > 16) return;
+    if (sky.childElementCount > 6) return;
     const size = 44 + Math.random() * 34;
     const b = document.createElement('div');
     b.className = 'balloon';
     b.style.cssText =
       `--c:${balloonColors[(Math.random() * balloonColors.length) | 0]};` +
       `--s:${size.toFixed(0)}px;` +
-      `--dur:${(9 + Math.random() * 7).toFixed(1)}s;` +
-      `--sway:${(18 + Math.random() * 28).toFixed(0)}px;` +
+      `--dur:${(7.5 + Math.random() * 4.5).toFixed(1)}s;` +
+      `--sway:${(18 + Math.random() * 24).toFixed(0)}px;` +
       `left:${(2 + Math.random() * 88).toFixed(1)}%;`;
     b.innerHTML = '<span class="sway"><i></i></span>';
     b.addEventListener('animationend', e => { if (e.target === b) b.remove(); });
@@ -807,19 +935,32 @@
   }
 
   function startParty() {
-    cue.classList.add('attn');
     if (reduceMotion || partyOn) return;
     partyOn = true;
     spawnBalloon();
-    balloonTimer = setInterval(() => { if (!document.hidden) spawnBalloon(); }, 1100);
-    cannonTimer = setInterval(() => { if (!document.hidden) cannon(); }, 3200);
+    partyTimeouts.push(
+      setTimeout(() => { if (partyOn && !document.hidden) cannon(true); }, 320),
+      setTimeout(() => { if (partyOn && !document.hidden) cannon(false); }, 680)
+    );
+    let balloonsSpawned = 1;
+    balloonTimer = setInterval(() => {
+      if (!document.hidden && partyOn) {
+        spawnBalloon();
+        balloonsSpawned++;
+        if (balloonsSpawned >= 6) {
+          clearInterval(balloonTimer);
+          balloonTimer = 0;
+        }
+      }
+    }, 1300);
   }
 
   function stopParty() {
     partyOn = false;
     clearInterval(balloonTimer);
-    clearInterval(cannonTimer);
-    cue.classList.remove('attn');
+    balloonTimer = 0;
+    partyTimeouts.forEach(clearTimeout);
+    partyTimeouts = [];
   }
 
   /* ---------- Photo gallery + viewer ---------- */
